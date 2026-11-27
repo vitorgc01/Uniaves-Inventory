@@ -52,7 +52,7 @@ dialog{border:1px solid var(--line);border-radius:16px;padding:22px;width:min(54
 <select id="provider" aria-label="Filtrar por fornecedor"></select>
 <select id="activity" aria-label="Filtrar por status"><option value="">Todos os status</option><option value="active" selected>Ativo</option><option value="off">Off</option></select>
 <select id="status" aria-label="Filtrar por revisão"><option value="">Todas as situações</option><option value="review">Para revisar</option><option value="ok">Sem pendências</option></select></div>
-<div class="table-wrap" id="table-wrap"><table><thead><tr><th scope="col">Status</th><th scope="col">Ao vivo</th><th scope="col">Host / identificação</th><th scope="col">Colaborador / local</th><th scope="col">Setor</th><th scope="col">Fornecedor / vínculo</th><th scope="col" id="action-column" hidden>Ações</th></tr></thead><tbody id="rows"></tbody></table></div>
+<div class="table-wrap" id="table-wrap"><table><thead><tr><th scope="col">Status</th><th scope="col">Ao vivo</th><th scope="col">Host / identificação</th><th scope="col">Colaborador / local</th><th scope="col">Setor</th><th scope="col">Fornecedor / vínculo</th><th scope="col" id="printer-id-column" hidden>ID</th><th scope="col" id="action-column" hidden>Ações</th></tr></thead><tbody id="rows"></tbody></table></div>
 <div id="empty" class="empty" hidden></div>
 <div class="pager"><span id="range"></span><div class="actions"><button class="button" id="prev">Anterior</button><button class="button" id="next">Próxima</button></div></div>
 </section>
@@ -63,6 +63,7 @@ dialog{border:1px solid var(--line);border-radius:16px;padding:22px;width:min(54
 <dialog id="editor" aria-labelledby="editor-title"><form id="machine-form">
 <h2 id="editor-title"></h2>
 <div class="fields">
+<label id="printer-id-field" hidden>ID<input name="assetId" maxlength="120" autocomplete="off"></label>
 <label>Host / identificação<input name="host" required maxlength="120"></label>
 <label>Colaborador / local<input name="person" maxlength="200"></label>
 <label>Setor<input name="sector" list="sector-list" maxlength="120"></label><datalist id="sector-list"></datalist>
@@ -111,7 +112,8 @@ function validateBackup(data) {
     }
     ids.add(record.id);
     hosts.add(fold(record.host));
-    return { ...record, activity: activityOf(record) };
+    if (record.assetId !== undefined && (typeof record.assetId !== "string" || record.assetId.length > 120)) throw Error("O backup contém um ID inválido.");
+    return { ...record, assetId: record.assetId || "", activity: activityOf(record) };
   });
 }
 
@@ -209,12 +211,13 @@ function render() {
   document.querySelector(".stats").hidden = printers;
   $("inventory-title").textContent = printers ? "Impressoras cadastradas" : "Máquinas cadastradas";
   $("add").textContent = printers ? "＋ Nova impressora" : "＋ Nova máquina";
-  $("search").placeholder = printers ? "Buscar por nome, localização ou IP" : "Buscar por host, colaborador, setor ou fornecedor";
+  $("search").placeholder = printers ? "Buscar por ID, nome, localização ou IP" : "Buscar por host, colaborador, setor ou fornecedor";
   const headings = document.querySelectorAll("thead th");
   headings[2].textContent = printers ? "IP" : "Host / identificação";
   headings[3].textContent = printers ? "Nome" : "Colaborador / local";
   headings[4].textContent = printers ? "Localização" : "Setor";
   headings[5].hidden = printers;
+  $("printer-id-column").hidden = !printers;
   for (const id of ["sector", "provider", "status"]) $(id).hidden = printers;
   for (const [id, mode] of [["tab-machines", "machines"], ["tab-printers", "printers"]]) {
     $(id).className = "button" + (inventoryTab === mode ? " primary" : "");
@@ -241,7 +244,7 @@ function render() {
     (!sector || sector === record.sector) && (!provider || provider === record.provider) &&
     (!status || record.review === (status === "review")) &&
     (!activity || activity === activityOf(record)) &&
-    terms.every(term => fold((printers ? ["host", "person", "sector"] : fields.filter(field => field !== "source")).map(field => record[field]).join(" ")).includes(term))
+    terms.every(term => fold((printers ? ["assetId", "host", "person", "sector"] : fields.filter(field => field !== "source")).map(field => record[field]).join(" ")).includes(term))
   ).sort((a, b) => sort(a.host, b.host));
   const notebookCount = results.filter(record => /^(?:NTB|UNI-NTB)/i.test(record.host)).length;
   $("total").textContent = results.length;
@@ -340,7 +343,9 @@ function renderRow(record) {
     if (!canEdit) actions.append(panel);
     actions.hidden = false;
   }
-  tr.append(status, network, host, node("td", record.person || "—"), node("td", record.sector || "—"), providerCell, actions);
+  const assetIdCell = node("td", record.assetId || "—");
+  assetIdCell.hidden = !printer;
+  tr.append(status, network, host, node("td", record.person || "—"), node("td", record.sector || "—"), providerCell, assetIdCell, actions);
   return tr;
 }
 function clearFilters() {
@@ -372,6 +377,8 @@ function openEditor(record) {
   for (const [name, text] of [["host", printer ? "IP" : "Host / identificação"], ["person", printer ? "Nome da impressora" : "Colaborador / local"], ["sector", printer ? "Localização" : "Setor"], ["notes", printer ? "Código de acesso administrativo" : "Observações"]]) {
     form.elements[name].parentElement.firstChild.textContent = text;
   }
+  $("printer-id-field").hidden = !printer;
+  form.elements.assetId.value = record?.assetId || "";
   form.elements.provider.parentElement.hidden = printer;
   form.elements.review.parentElement.hidden = printer;
   form.elements.host.placeholder = printer ? "Ex.: 10.54.1.185" : "";
@@ -395,6 +402,7 @@ $("machine-form").onsubmit = async event => {
   const next = { id: editing?.id || crypto.randomUUID(), source: editing?.source || "", review: data.has("review"), activity: data.get("activity") };
   for (const field of fields.filter(field => field !== "source")) next[field] = data.get(field).trim();
   const printer = editing ? isPrinter(editing) : inventoryTab === "printers";
+  next.assetId = printer ? data.get("assetId").trim() : (editing?.assetId || "");
   if (printer) {
     next.provider = "Impressora";
     next.review = false;
