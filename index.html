@@ -31,6 +31,10 @@ dialog{border:1px solid var(--line);border-radius:16px;padding:22px;width:min(54
 @media(prefers-reduced-motion:reduce){.network-online::after{animation:none}}
 .inventory-tabs{display:flex;gap:8px;margin-bottom:24px}.printer-panel-link{color:var(--red);font-weight:650}
 .column-sort{font:inherit;letter-spacing:inherit;text-transform:inherit;color:inherit;border:0;background:transparent;padding:4px 0;cursor:pointer;text-align:left}.column-sort:hover{color:var(--red);text-decoration:underline}
+/* Uniaves · Claro */
+:root{--bg:#f3f5f9;--paper:#fff;--ink:#202731;--muted:#647080;--line:#e2e6ed;--radius:18px}
+body{background:radial-gradient(ellipse at 95% 10%,#fce6eb88,transparent 40%),var(--bg);font-size:16px}header{background:#ffffffdb;backdrop-filter:blur(15px)}.top,main{width:min(1440px,calc(100% - 64px))}.top{min-height:96px}.brand img{width:126px}.brand span{font-size:14px}.inventory-tabs{gap:10px;padding:7px;background:#ffffffb3;border:1px solid var(--line);border-radius:14px;width:fit-content}.inventory-tabs .button{border:0;padding:11px 23px;border-radius:9px;background:transparent;color:var(--muted);font-size:14px}.inventory-tabs .primary{background:#fae8ed;color:var(--red);box-shadow:inset 0 -3px var(--red)}.heading{margin-top:34px;margin-bottom:30px}.heading h1{font-size:42px;letter-spacing:-.045em}.button,input,select,textarea{border-radius:11px}.button{font-size:14px}.panel{box-shadow:0 9px 35px #29354406;overflow:visible}.section-head{padding:24px}.toolbar{padding:0 24px 18px;gap:10px}.section-head h2{font-size:22px}.section-head p{font-size:14px}.search input{padding-top:13px;padding-bottom:13px;background:#fbfcfe}.toolbar select{font-size:14px;padding:12px}.stats{gap:18px}.stat{position:relative;min-height:144px;padding:24px;overflow:hidden;border-radius:19px;box-shadow:0 7px 20px #28344b06;border-top:2px solid #bf182855}.stat>div:last-child{position:relative;z-index:1;max-width:48%}.stat span{font-size:14px}.stat strong{font-size:40px;margin-top:8px;font-variant-numeric:tabular-nums}.stat-icon{position:absolute;right:10px;bottom:12px;width:115px;height:102px;background:transparent!important;display:flex;align-items:center;justify-content:center;filter:drop-shadow(0 10px 5px #23334922);animation:float-device 6s ease-in-out infinite}.stat:nth-child(2) .stat-icon{animation-delay:-2s}.stat:nth-child(3) .stat-icon{animation-delay:-4s}.device{width:100%;height:100%;overflow:visible}.stat:first-child .desktop{width:76px;position:absolute;right:25px;bottom:8px}.stat:first-child .laptop{width:69px;position:absolute;right:-1px;bottom:-5px}.review-orbit{width:55px;height:55px;border:1px solid #edbd67;background:#fff7e8;border-radius:18px;display:grid;place-items:center;font-size:28px!important;color:#a76e14!important;transform:rotate(-8deg)}@keyframes float-device{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-6px) rotate(1deg)}}
+th{background:#f5f7fa;font-size:12px;padding:15px}td{font-size:14px;padding:15px;border-color:#edf0f5}.table-wrap{border-radius:0 0 17px 17px}tbody tr:hover{background:#fff7f9}.pager{font-size:14px;padding:18px 24px}.foot{font-size:13px}.multi-filter{position:relative;min-width:165px}.multi-filter summary{list-style:none;cursor:pointer;border:1px solid #dce2eb;background:#fff;border-radius:11px;padding:12px 16px;font-size:14px;font-weight:600;display:flex;justify-content:space-between;gap:16px}.multi-filter summary::after{content:"⌄"}.multi-filter[open] summary{border-color:var(--red);color:var(--red)}.multi-options{position:absolute;top:calc(100% + 8px);left:0;min-width:230px;max-height:310px;overflow:auto;background:#fff;border:1px solid var(--line);border-radius:13px;box-shadow:0 16px 40px #202b4420;padding:9px;z-index:10}.multi-options label{display:flex;align-items:center;gap:10px;padding:9px;border-radius:7px;font-size:14px;cursor:pointer}.multi-options label:hover{background:#fff1f4}.multi-options input{accent-color:var(--red);width:17px;height:17px}.filter-chips{padding:0 24px 18px;display:flex;gap:8px;flex-wrap:wrap}.filter-chip{border:0;background:#fcecf0;color:#a41329;border-radius:30px;padding:6px 12px;font-size:13px}.clear-selection{border:0;background:transparent;color:var(--red);font-size:13px}.fields label{font-size:14px}.network-online::after{animation-duration:2.5s}@media(max-width:1100px){.stats{grid-template-columns:repeat(2,1fr)}}@media(max-width:600px){.top,main{width:calc(100% - 28px)}.brand img{width:105px}.heading h1{font-size:34px}.stat{padding:18px;min-height:130px}.stat strong{font-size:32px}.stat-icon{width:78px;height:78px;right:5px}.stat:first-child .desktop{width:56px;right:20px}.stat:first-child .laptop{width:51px}.inventory-tabs{width:100%;display:flex}.inventory-tabs .button{flex:1;padding:10px}.multi-filter{flex:1}.multi-options{min-width:210px}.section-head{padding:18px}.toolbar{padding:0 18px 16px}}@media(prefers-reduced-motion:reduce){.stat-icon{animation:none}.network-online::after{animation:none}}
 </style>
 </head>
 <body>
@@ -42,27 +46,27 @@ dialog{border:1px solid var(--line);border-radius:16px;padding:22px;width:min(54
 <div class="heading"><div><h1>Inventário de TI</h1></div>
 <div class="actions"><button class="button" id="import" hidden>Importar arquivo</button><button class="button" id="backup" hidden>Exportar backup</button><button class="button primary" id="add" hidden>＋ Nova máquina</button></div></div>
 <div class="stats" aria-label="Resumo do inventário">
-<div class="stat"><div class="stat-icon" aria-hidden="true">▣</div><div><span>Máquinas</span><strong id="total">0</strong></div></div>
-<div class="stat"><div class="stat-icon" aria-hidden="true">▰</div><div><span>Notebooks</span><strong id="notebooks">0</strong></div></div>
-<div class="stat"><div class="stat-icon" aria-hidden="true">▦</div><div><span>Desktops</span><strong id="desktops">0</strong></div></div>
-<div class="stat"><div class="stat-icon" aria-hidden="true">!</div><div><span>Para revisar</span><strong id="reviews">0</strong></div></div>
+<div class="stat"><div class="stat-icon" aria-hidden="true"><svg viewBox="0 0 90 75" aria-hidden="true" class="device desktop"><defs><linearGradient id="deskmetal" x2="1" y2="1"><stop stop-color="#9ca5b3"/><stop offset=".45" stop-color="#343c49"/><stop offset="1" stop-color="#151b25"/></linearGradient></defs><g transform="skewY(-5)"><rect x="6" y="4" width="68" height="48" rx="4" fill="url(#deskmetal)"/><rect x="10" y="8" width="60" height="39" rx="2" fill="white"/><g fill="#bf1828"><path d="M44 26c-14-2-23 6-23 18 0 7 3 11 8 15-2-14 3-25 15-27l9 6-3-10-6-2z"/><path d="M32 26c-4-5-1-9 3-8-1-6 7-8 9-2 5-3 10 3 6 7l-18 3z"/><circle cx="45" cy="30" r="1.5" fill="white"/><path d="m51 33 7 4-8 2z"/></g><path d="M33 52h14v11l13 4v4H20v-4l13-4z" fill="#7a8596"/><rect x="77" y="18" width="12" height="43" rx="3" fill="#343d4b"/><path d="M80 24h6M80 28h6" stroke="#d01a33"/><circle cx="83" cy="53" r="1.2" fill="#62ce98"/></g></svg><svg viewBox="0 0 90 75" aria-hidden="true" class="device laptop"><defs><linearGradient id="lapmetal" x2="1" y2="1"><stop stop-color="#9ca5b3"/><stop offset=".45" stop-color="#343c49"/><stop offset="1" stop-color="#151b25"/></linearGradient></defs><g transform="skewY(-5)"><rect x="6" y="4" width="68" height="48" rx="4" fill="url(#lapmetal)"/><rect x="10" y="8" width="60" height="39" rx="2" fill="white"/><g fill="#bf1828"><path d="M44 26c-14-2-23 6-23 18 0 7 3 11 8 15-2-14 3-25 15-27l9 6-3-10-6-2z"/><path d="M32 26c-4-5-1-9 3-8-1-6 7-8 9-2 5-3 10 3 6 7l-18 3z"/><circle cx="45" cy="30" r="1.5" fill="white"/><path d="m51 33 7 4-8 2z"/></g><path d="M6 52h68l12 12c1 4-3 6-7 6H8c-5 0-7-2-7-5z" fill="#a8afba"/><path d="M12 54h57l7 8H7z" fill="#454e5d"/><path d="M32 64h23l3 3H29z" fill="#d9dee6"/></g></svg></div><div><span>Máquinas</span><strong id="total">0</strong></div></div>
+<div class="stat"><div class="stat-icon" aria-hidden="true"><svg viewBox="0 0 90 75" aria-hidden="true" class="device laptop"><defs><linearGradient id="lapmetal" x2="1" y2="1"><stop stop-color="#9ca5b3"/><stop offset=".45" stop-color="#343c49"/><stop offset="1" stop-color="#151b25"/></linearGradient></defs><g transform="skewY(-5)"><rect x="6" y="4" width="68" height="48" rx="4" fill="url(#lapmetal)"/><rect x="10" y="8" width="60" height="39" rx="2" fill="white"/><g fill="#bf1828"><path d="M44 26c-14-2-23 6-23 18 0 7 3 11 8 15-2-14 3-25 15-27l9 6-3-10-6-2z"/><path d="M32 26c-4-5-1-9 3-8-1-6 7-8 9-2 5-3 10 3 6 7l-18 3z"/><circle cx="45" cy="30" r="1.5" fill="white"/><path d="m51 33 7 4-8 2z"/></g><path d="M6 52h68l12 12c1 4-3 6-7 6H8c-5 0-7-2-7-5z" fill="#a8afba"/><path d="M12 54h57l7 8H7z" fill="#454e5d"/><path d="M32 64h23l3 3H29z" fill="#d9dee6"/></g></svg></div><div><span>Notebooks</span><strong id="notebooks">0</strong></div></div>
+<div class="stat"><div class="stat-icon" aria-hidden="true"><svg viewBox="0 0 90 75" aria-hidden="true" class="device desktop"><defs><linearGradient id="deskmetal" x2="1" y2="1"><stop stop-color="#9ca5b3"/><stop offset=".45" stop-color="#343c49"/><stop offset="1" stop-color="#151b25"/></linearGradient></defs><g transform="skewY(-5)"><rect x="6" y="4" width="68" height="48" rx="4" fill="url(#deskmetal)"/><rect x="10" y="8" width="60" height="39" rx="2" fill="white"/><g fill="#bf1828"><path d="M44 26c-14-2-23 6-23 18 0 7 3 11 8 15-2-14 3-25 15-27l9 6-3-10-6-2z"/><path d="M32 26c-4-5-1-9 3-8-1-6 7-8 9-2 5-3 10 3 6 7l-18 3z"/><circle cx="45" cy="30" r="1.5" fill="white"/><path d="m51 33 7 4-8 2z"/></g><path d="M33 52h14v11l13 4v4H20v-4l13-4z" fill="#7a8596"/><rect x="77" y="18" width="12" height="43" rx="3" fill="#343d4b"/><path d="M80 24h6M80 28h6" stroke="#d01a33"/><circle cx="83" cy="53" r="1.2" fill="#62ce98"/></g></svg></div><div><span>Desktops</span><strong id="desktops">0</strong></div></div>
+<div class="stat"><div class="stat-icon" aria-hidden="true"><span class="review-orbit">!</span></div><div><span>Para revisar</span><strong id="reviews">0</strong></div></div>
 </div>
 <p id="notice" class="notice" role="status" hidden></p>
 <section class="panel" aria-labelledby="inventory-title">
 <div class="section-head"><div><h2 id="inventory-title">Máquinas cadastradas</h2><p id="result" aria-live="polite"></p></div><button class="button" id="rename" hidden>Renomear setor</button></div>
 <div class="toolbar"><div class="search"><input type="search" id="search" aria-label="Pesquisar máquinas" placeholder="Buscar por host, colaborador, setor ou fornecedor"></div>
-<select id="sector" aria-label="Filtrar por setor"></select>
-<select id="provider" aria-label="Filtrar por fornecedor"></select>
+<select id="sector" aria-label="Filtrar por setor" hidden></select><details class="multi-filter" id="sector-multi"><summary id="sector-summary">Setores</summary><div class="multi-options" id="sector-options"></div></details>
+<select id="provider" aria-label="Filtrar por fornecedor" hidden></select><details class="multi-filter" id="provider-multi"><summary id="provider-summary">Fornecedores</summary><div class="multi-options" id="provider-options"></div></details>
 <select id="activity" aria-label="Filtrar por status"><option value="">Todos os status</option><option value="active" selected>Ativo</option><option value="off">Off</option></select>
 <select id="status" aria-label="Filtrar por revisão"><option value="">Todas as situações</option><option value="review">Para revisar</option><option value="ok">Sem pendências</option></select></div>
-<div class="table-wrap" id="table-wrap"><table><thead><tr><th scope="col">Status</th><th scope="col">Ao vivo</th><th scope="col">Host / identificação</th><th scope="col">Colaborador / local</th><th scope="col">Setor</th><th scope="col">Fornecedor / vínculo</th><th scope="col" id="printer-id-column" hidden>ID</th><th scope="col" id="printer-admin-column" hidden>Código de admin</th><th scope="col" id="action-column" hidden>Ações</th></tr></thead><tbody id="rows"></tbody></table></div>
+<div class="filter-chips" id="filter-chips"></div><div class="table-wrap" id="table-wrap"><table><thead><tr><th scope="col">Status</th><th scope="col">Ao vivo</th><th scope="col">Host / identificação</th><th scope="col">Colaborador / local</th><th scope="col">Setor</th><th scope="col">Fornecedor / vínculo</th><th scope="col" id="printer-id-column" hidden>ID</th><th scope="col" id="printer-admin-column" hidden>Código de admin</th><th scope="col" id="action-column" hidden>Ações</th></tr></thead><tbody id="rows"></tbody></table></div>
 <div id="empty" class="empty" hidden></div>
 <div class="pager"><span id="range"></span><div class="actions"><button class="button" id="prev">Anterior</button><button class="button" id="next">Próxima</button></div></div>
 </section>
 <p class="foot" id="local-recovery" hidden><button class="button" id="download-local" type="button">Baixar edições deste navegador</button> <span id="local-count"></span></p>
 <p class="foot" id="access-mode">Carregando inventário compartilhado…</p>
 <input id="file" type="file" accept=".csv,.json,text/csv,application/json" hidden>
-</main>
+</div></main>
 <dialog id="editor" aria-labelledby="editor-title"><form id="machine-form">
 <h2 id="editor-title"></h2>
 <div class="fields">
@@ -95,6 +99,7 @@ const activityOf = record => record.activity === "off" ? "off" : "active";
 const sort = (a, b) => a.localeCompare(b, "pt-BR", { numeric: true, sensitivity: "base" });
 const fields = ["host", "person", "sector", "provider", "notes", "source"];
 const inventoryDataset = "uniaves-xlsx";
+const selections = {sector:new Set(),provider:new Set()};
 let inventoryTab = "machines";
 let printerNameOrder = 1;
 const isPrinter = record => record.provider === "Impressora";
@@ -204,6 +209,25 @@ function node(tag, text, className) {
   return el;
 }
 const unique = field => [...new Set(records.filter(record => isPrinter(record) === (inventoryTab === "printers")).map(record => record[field]).filter(Boolean))].sort(sort);
+function renderMultiFilters(printers) {
+  const chips = [];
+  for (const [field,title] of [["sector","Setores"],["provider","Fornecedores"]]) {
+    const values = unique(field), selected = selections[field];
+    for (const value of selected) if (!values.includes(value)) selected.delete(value);
+    $(field + "-summary").textContent = title + (selected.size ? " · " + selected.size : "");
+    $(field + "-options").replaceChildren(...values.map(value => {
+      const label = node("label"), input = node("input"); input.type="checkbox"; input.checked=selected.has(value);
+      input.onchange = () => { input.checked ? selected.add(value) : selected.delete(value); $(field).value=selected.size===1?[...selected][0]:""; page=1; render(); };
+      label.append(input,document.createTextNode(value)); return label;
+    }));
+    for (const value of selected) { const chip=node("button",value + " ×","filter-chip"); chip.type="button";chip.setAttribute("aria-label","Remover filtro " + value);chip.onclick=()=>{selected.delete(value);$(field).value=selected.size===1?[...selected][0]:"";page=1;render();};chips.push(chip); }
+  }
+  if (chips.length) { const clear=node("button","Limpar filtros","clear-selection");clear.type="button";clear.onclick=clearFilters;chips.push(clear); }
+  $("filter-chips").replaceChildren(...chips);$("filter-chips").hidden=printers || !chips.length;
+}
+document.addEventListener("click", event => { for (const detail of document.querySelectorAll(".multi-filter[open]")) if (!detail.contains(event.target)) detail.open=false; });
+document.addEventListener("keydown", event => { if(event.key==="Escape") for(const detail of document.querySelectorAll(".multi-filter[open]")){detail.open=false;detail.querySelector("summary").focus();} });
+
 function setOptions(select, values, label) {
   const previous = select.value;
   select.replaceChildren(new Option(label, ""), ...values.map(value => new Option(value, value)));
@@ -241,7 +265,8 @@ function render() {
   $("printer-admin-column").hidden = !printers || !canEdit;
   $("activity").hidden = printers;
   $("printer-id-column").hidden = !printers;
-  for (const id of ["sector", "provider", "status"]) $(id).hidden = printers;
+  for (const id of ["sector", "provider"]) { $(id).hidden = true; $(id + "-multi").hidden = printers; }
+  $("status").hidden = printers;
   for (const [id, mode] of [["tab-machines", "machines"], ["tab-printers", "printers"], ["tab-log", "log"]]) {
     $(id).className = "button" + (inventoryTab === mode ? " primary" : "");
     $(id).setAttribute("aria-pressed", String(inventoryTab === mode));
@@ -260,11 +285,12 @@ function render() {
   setOptions($("sector"), sectors, "Todos os setores");
   setOptions($("provider"), unique("provider"), "Todos os fornecedores");
   $("sector-list").replaceChildren(...sectors.map(value => new Option(value)));
+  renderMultiFilters(printers);
   const terms = fold($("search").value).split(/\s+/).filter(Boolean);
   const sector = $("sector").value, provider = $("provider").value, status = $("status").value, activity = $("activity").value;
   const results = records.filter(record =>
     isPrinter(record) === printers &&
-    (!sector || sector === record.sector) && (!provider || provider === record.provider) &&
+    (printers || !selections.sector.size || selections.sector.has(record.sector)) && (printers || !selections.provider.size || selections.provider.has(record.provider)) &&
     (!status || record.review === (status === "review")) &&
     (printers || !activity || activity === activityOf(record)) &&
     terms.every(term => fold((printers ? ["assetId", "host", "person", "sector"] : fields.filter(field => field !== "source")).map(field => record[field]).join(" ")).includes(term))
@@ -375,6 +401,7 @@ function renderRow(record) {
   return tr;
 }
 function clearFilters() {
+  selections.sector.clear(); selections.provider.clear();
   ["search", "sector", "provider", "status", "activity"].forEach(id => $(id).value = "");
   page = 1;
   render();
@@ -475,6 +502,7 @@ $("rename-form").onsubmit = async event => {
 for (const [id, mode] of [["tab-machines", "machines"], ["tab-printers", "printers"], ["tab-log", "log"]]) {
   $(id).onclick = () => {
     inventoryTab = mode;
+    selections.sector.clear(); selections.provider.clear();
     for (const [tabId, tabMode] of [["tab-machines","machines"],["tab-printers","printers"],["tab-log","log"]]) {
       $(tabId).className = "button" + (tabMode === mode ? " primary" : "");
       $(tabId).setAttribute("aria-pressed", String(tabMode === mode));
