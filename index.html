@@ -30,6 +30,7 @@ dialog{border:1px solid var(--line);border-radius:16px;padding:22px;width:min(54
 @keyframes network-pulse{0%{transform:scale(.65);opacity:.65}85%,100%{transform:scale(1.65);opacity:0}}
 @media(prefers-reduced-motion:reduce){.network-online::after{animation:none}}
 .inventory-tabs{display:flex;gap:8px;margin-bottom:24px}.printer-panel-link{color:var(--red);font-weight:650}
+.column-sort{font:inherit;letter-spacing:inherit;text-transform:inherit;color:inherit;border:0;background:transparent;padding:4px 0;cursor:pointer;text-align:left}.column-sort:hover{color:var(--red);text-decoration:underline}
 </style>
 </head>
 <body>
@@ -93,6 +94,7 @@ const sort = (a, b) => a.localeCompare(b, "pt-BR", { numeric: true, sensitivity:
 const fields = ["host", "person", "sector", "provider", "notes", "source"];
 const inventoryDataset = "uniaves-xlsx";
 let inventoryTab = "machines";
+let printerNameOrder = 0;
 const isPrinter = record => record.provider === "Impressora";
 const validPrinterIp = value => /^(?:\d{1,3}\.){3}\d{1,3}$/.test(value) && value.split(".").every(part => String(Number(part)) === part && Number(part) <= 255) && !["0", "127"].includes(value.split(".")[0]);
 const initialInventory = {version: 1, records: []};
@@ -214,7 +216,20 @@ function render() {
   $("search").placeholder = printers ? "Buscar por ID, nome, localização ou IP" : "Buscar por host, colaborador, setor ou fornecedor";
   const headings = document.querySelectorAll("thead th");
   headings[2].textContent = printers ? "IP" : "Host / identificação";
-  headings[3].textContent = printers ? "Nome" : "Colaborador / local";
+  headings[3].setAttribute("aria-sort", printers && printerNameOrder ? (printerNameOrder === 1 ? "ascending" : "descending") : "none");
+  if (printers) {
+    const nameSort = node("button", "Nome" + (printerNameOrder === 1 ? " · A–Z" : printerNameOrder === -1 ? " · Z–A" : ""), "column-sort");
+    nameSort.type = "button";
+    nameSort.id = "printer-name-sort";
+    nameSort.setAttribute("aria-label", printerNameOrder === 1 ? "Nome: ordenar de Z a A" : "Nome: ordenar de A a Z");
+    nameSort.onclick = () => {
+      printerNameOrder = printerNameOrder === 1 ? -1 : 1;
+      page = 1;
+      render();
+      $("printer-name-sort").focus();
+    };
+    headings[3].replaceChildren(nameSort);
+  } else headings[3].textContent = "Colaborador / local";
   headings[4].textContent = printers ? "Localização" : "Setor";
   headings[5].hidden = printers;
   headings[0].hidden = printers;
@@ -248,7 +263,7 @@ function render() {
     (!status || record.review === (status === "review")) &&
     (printers || !activity || activity === activityOf(record)) &&
     terms.every(term => fold((printers ? ["assetId", "host", "person", "sector"] : fields.filter(field => field !== "source")).map(field => record[field]).join(" ")).includes(term))
-  ).sort((a, b) => sort(a.host, b.host));
+  ).sort((a, b) => printers && printerNameOrder ? printerNameOrder * sort(a.person, b.person) || sort(a.host, b.host) : sort(a.host, b.host));
   const notebookCount = results.filter(record => /^(?:NTB|UNI-NTB)/i.test(record.host)).length;
   $("total").textContent = results.length;
   $("notebooks").textContent = notebookCount;
