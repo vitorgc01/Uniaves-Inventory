@@ -35,6 +35,7 @@ function validRecords(records) {
     for (const [field, limit] of Object.entries({id: 150, host: 120, person: 200, sector: 120, provider: 120, notes: 4000, source: 10000})) {
       if (typeof row[field] !== "string" || row[field].length > limit) return false;
     }
+    if (row.assetId !== undefined && (typeof row.assetId !== "string" || row.assetId.length > 120)) return false;
     const host = row.host.normalize("NFD").replace(/\p{Diacritic}/gu, "").trim().toLowerCase();
     if (!host || !row.id || ids.has(row.id) || hosts.has(host)) return false;
     ids.add(row.id);
@@ -85,7 +86,7 @@ export default {
       let data;
       try { data = await readJson(request, 1000000); } catch { return reply({error:"Arquivo inválido ou grande demais."},400); }
       if (!Number.isSafeInteger(data?.revision) || data.revision < 0 || !validRecords(data.records)) return reply({error:"Inventário inválido."},400);
-      const records = data.records.map(({id,host,person,sector,provider,notes,source,review,activity}) => ({id,host,person,sector,provider,notes,source,review,activity}));
+      const records = data.records.map(({id,host,person,sector,provider,notes,source,review,activity,assetId = ""}) => ({id,host,person,sector,provider,notes,source,review,activity,assetId}));
       const result = await supabase("/rest/v1/rpc/uniaves_save_inventory",{token,body:{expected:data.revision,full_records:records}});
       if (!result.ok) throw Error("Falha de gravação");
       const revision = await result.json();
