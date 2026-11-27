@@ -52,7 +52,7 @@ dialog{border:1px solid var(--line);border-radius:16px;padding:22px;width:min(54
 <select id="provider" aria-label="Filtrar por fornecedor"></select>
 <select id="activity" aria-label="Filtrar por status"><option value="">Todos os status</option><option value="active" selected>Ativo</option><option value="off">Off</option></select>
 <select id="status" aria-label="Filtrar por revisão"><option value="">Todas as situações</option><option value="review">Para revisar</option><option value="ok">Sem pendências</option></select></div>
-<div class="table-wrap" id="table-wrap"><table><thead><tr><th scope="col">Status</th><th scope="col">Ao vivo</th><th scope="col">Host / identificação</th><th scope="col">Colaborador / local</th><th scope="col">Setor</th><th scope="col">Fornecedor / vínculo</th><th scope="col" id="printer-id-column" hidden>ID</th><th scope="col" id="action-column" hidden>Ações</th></tr></thead><tbody id="rows"></tbody></table></div>
+<div class="table-wrap" id="table-wrap"><table><thead><tr><th scope="col">Status</th><th scope="col">Ao vivo</th><th scope="col">Host / identificação</th><th scope="col">Colaborador / local</th><th scope="col">Setor</th><th scope="col">Fornecedor / vínculo</th><th scope="col" id="printer-id-column" hidden>ID</th><th scope="col" id="printer-admin-column" hidden>Código de admin</th><th scope="col" id="action-column" hidden>Ações</th></tr></thead><tbody id="rows"></tbody></table></div>
 <div id="empty" class="empty" hidden></div>
 <div class="pager"><span id="range"></span><div class="actions"><button class="button" id="prev">Anterior</button><button class="button" id="next">Próxima</button></div></div>
 </section>
@@ -217,6 +217,9 @@ function render() {
   headings[3].textContent = printers ? "Nome" : "Colaborador / local";
   headings[4].textContent = printers ? "Localização" : "Setor";
   headings[5].hidden = printers;
+  headings[0].hidden = printers;
+  $("printer-admin-column").hidden = !printers || !canEdit;
+  $("activity").hidden = printers;
   $("printer-id-column").hidden = !printers;
   for (const id of ["sector", "provider", "status"]) $(id).hidden = printers;
   for (const [id, mode] of [["tab-machines", "machines"], ["tab-printers", "printers"]]) {
@@ -243,7 +246,7 @@ function render() {
     isPrinter(record) === printers &&
     (!sector || sector === record.sector) && (!provider || provider === record.provider) &&
     (!status || record.review === (status === "review")) &&
-    (!activity || activity === activityOf(record)) &&
+    (printers || !activity || activity === activityOf(record)) &&
     terms.every(term => fold((printers ? ["assetId", "host", "person", "sector"] : fields.filter(field => field !== "source")).map(field => record[field]).join(" ")).includes(term))
   ).sort((a, b) => sort(a.host, b.host));
   const notebookCount = results.filter(record => /^(?:NTB|UNI-NTB)/i.test(record.host)).length;
@@ -312,6 +315,7 @@ function renderRow(record) {
   indicator.setAttribute("role", "img");
   indicator.setAttribute("aria-label", label);
   status.append(indicator);
+  status.hidden = printer;
   if (record.review) host.append(document.createTextNode(" "), node("span", "Revisar", "pill review"));
   const actions = node("td");
   actions.hidden = !canEdit;
@@ -343,9 +347,11 @@ function renderRow(record) {
     if (!canEdit) actions.append(panel);
     actions.hidden = false;
   }
+  const adminCodeCell = node("td", printer && canEdit ? record.notes || "—" : "");
+  adminCodeCell.hidden = !printer || !canEdit;
   const assetIdCell = node("td", record.assetId || "—");
   assetIdCell.hidden = !printer;
-  tr.append(status, network, host, node("td", record.person || "—"), node("td", record.sector || "—"), providerCell, assetIdCell, actions);
+  tr.append(status, network, host, node("td", record.person || "—"), node("td", record.sector || "—"), providerCell, assetIdCell, adminCodeCell, actions);
   return tr;
 }
 function clearFilters() {
@@ -379,6 +385,7 @@ function openEditor(record) {
   }
   $("printer-id-field").hidden = !printer;
   form.elements.assetId.value = record?.assetId || "";
+  form.elements.activity.parentElement.hidden = printer;
   form.elements.provider.parentElement.hidden = printer;
   form.elements.review.parentElement.hidden = printer;
   form.elements.host.placeholder = printer ? "Ex.: 10.54.1.185" : "";
@@ -405,6 +412,7 @@ $("machine-form").onsubmit = async event => {
   next.assetId = printer ? data.get("assetId").trim() : (editing?.assetId || "");
   if (printer) {
     next.provider = "Impressora";
+    next.activity = "active";
     next.review = false;
     if (!validPrinterIp(next.host)) {
       $("editor-error").textContent = "Informe um endereço IPv4 válido, como 10.54.1.185.";
