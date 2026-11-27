@@ -72,7 +72,7 @@ dialog{border:1px solid var(--line);border-radius:16px;padding:22px;width:min(54
 <label class="wide check"><input type="checkbox" name="review"> Marcar para revisão</label>
 </div>
 <p id="editor-error" class="error" role="alert"></p>
-<div class="dialog-actions"><button type="button" class="button" data-close>Cancelar</button><button class="button primary">Salvar máquina</button></div></form></dialog>
+<div class="dialog-actions"><button type="button" class="button" data-close>Cancelar</button><button type="submit" class="button primary">Salvar máquina</button></div></form></dialog>
 <dialog id="confirm" aria-labelledby="confirm-title"><form id="confirm-form"><h2 id="confirm-title"></h2><p id="confirm-text"></p><div class="dialog-actions"><button type="button" class="button" data-close>Cancelar</button><button class="button" id="confirm-action"></button></div></form></dialog>
 <dialog id="rename-dialog" aria-labelledby="rename-title"><form id="rename-form"><h2 id="rename-title">Renomear setor</h2><div class="fields"><label>Setor atual<select name="old" required></select></label><label>Novo nome<input name="next" required maxlength="120"></label></div><div class="dialog-actions"><button type="button" class="button" data-close>Cancelar</button><button class="button primary">Salvar nome</button></div></form></dialog>
 <dialog id="login-dialog" aria-labelledby="login-title"><form id="login-form">
@@ -197,7 +197,7 @@ function node(tag, text, className) {
   if (className) el.className = className;
   return el;
 }
-const unique = field => [...new Set(records.map(record => record[field]).filter(Boolean))].sort(sort);
+const unique = field => [...new Set(records.filter(record => isPrinter(record) === (inventoryTab === "printers")).map(record => record[field]).filter(Boolean))].sort(sort);
 function setOptions(select, values, label) {
   const previous = select.value;
   select.replaceChildren(new Option(label, ""), ...values.map(value => new Option(value, value)));
@@ -225,6 +225,9 @@ function render() {
   $("access-mode").textContent = !ready ? "Carregando inventário compartilhado…" : canEdit ? "Modo de edição · Inventário compartilhado" : "Modo de visualização";
   for (const id of ["import", "backup", "add", "rename", "action-column"]) $(id).hidden = !canEdit;
   $("rename").hidden = !canEdit || printers;
+  $("import").hidden = !canEdit || printers;
+  $("action-column").hidden = !canEdit && !printers;
+  $("action-column").textContent = canEdit ? "Ações" : "Painel";
   const sectors = unique("sector");
   $("rename").disabled = !sectors.length;
   $("backup").disabled = !records.length;
@@ -375,6 +378,8 @@ function openEditor(record) {
   form.elements.person.required = printer;
   form.elements.sector.required = printer;
   form.elements.notes.autocomplete = "off";
+  form.elements.notes.maxLength = 4000;
+  $("machine-form").querySelector("button[type=submit]").textContent = printer ? "Salvar impressora" : "Salvar máquina";
   form.elements.notes.spellcheck = !printer;
   for (const field of fields.filter(field => field !== "source")) {
     form.elements[field].value = record?.[field] ?? (field === "sector" ? $("sector").value : "");
@@ -400,7 +405,7 @@ $("machine-form").onsubmit = async event => {
   }
   next.host = next.host.toUpperCase();
   if (!next.host || records.some(record => record.id !== next.id && fold(record.host) === fold(next.host))) {
-    $("editor-error").textContent = next.host ? "Já existe uma máquina com esse host." : "Informe o host ou a identificação.";
+    $("editor-error").textContent = next.host ? "Já existe um equipamento com esse host ou IP." : "Informe o host ou a identificação.";
     return;
   }
   const existingSector = unique("sector").find(value => fold(value) === fold(next.sector));
@@ -408,7 +413,7 @@ $("machine-form").onsubmit = async event => {
   const existingProvider = unique("provider").find(value => fold(value) === fold(next.provider));
   if (existingProvider) next.provider = existingProvider;
   const updated = editing ? records.map(record => record.id === next.id ? next : record) : [...records, next];
-  if (await save(updated, editing ? "Máquina atualizada." : "Máquina cadastrada.")) $("editor").close();
+  if (await save(updated, printer ? (editing ? "Impressora atualizada." : "Impressora cadastrada.") : (editing ? "Máquina atualizada." : "Máquina cadastrada."))) $("editor").close();
   else $("editor-error").textContent = "O navegador não conseguiu salvar a alteração.";
 };
 $("rename").onclick = () => {
