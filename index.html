@@ -94,7 +94,7 @@ const sort = (a, b) => a.localeCompare(b, "pt-BR", { numeric: true, sensitivity:
 const fields = ["host", "person", "sector", "provider", "notes", "source"];
 const inventoryDataset = "uniaves-xlsx";
 let inventoryTab = "machines";
-let printerNameOrder = 0;
+let printerNameOrder = 1;
 const isPrinter = record => record.provider === "Impressora";
 const validPrinterIp = value => /^(?:\d{1,3}\.){3}\d{1,3}$/.test(value) && value.split(".").every(part => String(Number(part)) === part && Number(part) <= 255) && !["0", "127"].includes(value.split(".")[0]);
 const initialInventory = {version: 1, records: []};
