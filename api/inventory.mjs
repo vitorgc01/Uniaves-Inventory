@@ -6,7 +6,12 @@ const cookie = "uniaves_supabase";
 const reply = (body, status = 200, headers = {}) => Response.json(body, {
   status, headers: { "Cache-Control": "no-store", ...headers }
 });
-const sessionCookie = (token, age) => `${cookie}=${token}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=${age}`;
+const refreshCookie = "uniaves_refresh";
+const persistentAge = 30 * 24 * 60 * 60;
+const sessionCookie = (name, value, age) => `${name}=${value}; Path=/; HttpOnly; Secure; SameSite=Strict${age === undefined ? "" : "; Max-Age=" + age}`;
+function readCookie(request, name) {
+  return request.headers.get("cookie")?.split(";").map(x => x.trim()).find(x => x.startsWith(name + "="))?.slice(name.length + 1);
+}
 async function supabase(path, {token, body} = {}) {
   const headers = {apikey:apiKey};
   if (token) headers.Authorization = "Bearer " + token;
@@ -46,32 +51,67 @@ function validRecords(records) {
 
 export default {
   async fetch(request) {
+    const cookies = [];
+    const respond = (body, status = 200) => {
+      const response = reply(body, status);
+      for (const value of cookies) response.headers.append("Set-Cookie", value);
+      return response;
+    };
+    const clearSession = () => {
+      cookies.push(sessionCookie(cookie, "", 0), sessionCookie(refreshCookie, "", 0));
+    };
+    const saveSession = (result, deadline) => {
+      const age = deadline ? Math.max(0, Math.floor((deadline - Date.now()) / 1000)) : undefined;
+      cookies.push(sessionCookie(cookie, result.access_token, age === undefined ? undefined : Math.min(age, result.expires_in)));
+      cookies.push(sessionCookie(refreshCookie, `${deadline || 0}.${result.refresh_token}`, age));
+    };
     const method = request.method;
-    if (!["GET", "POST", "PUT", "DELETE"].includes(method)) return reply({error:"Método inválido."},405);
+    if (!["GET", "POST", "PUT", "DELETE"].includes(method)) return respond({error:"Método inválido."},405);
     if (method !== "GET" && request.headers.get("origin") !== new URL(request.url).origin) {
-      return reply({error:"Origem inválida."},403);
+      return respond({error:"Origem inválida."},403);
     }
     try {
-      const token = request.headers.get("cookie")?.match(/(?:^|;\s*)uniaves_supabase=([A-Za-z0-9._-]+)(?:;|$)/)?.[1];
-      if (method === "DELETE") return reply({canEdit:false},200,{"Set-Cookie":sessionCookie("",0)});
+      let token = readCookie(request, cookie);
+      const storedRefresh = readCookie(request, refreshCookie);
+      if (method === "DELETE") {
+        clearSession();
+        if (token) {
+          try { await fetch(endpoint + "/auth/v1/logout?scope=local", {method:"POST", headers:{apikey:apiKey, Authorization:"Bearer " + token}}); } catch {}
+        }
+        return respond({canEdit:false});
+      }
       if (method === "POST") {
         let input;
-        try { input = await readJson(request, 4096); } catch { return reply({error:"Login inválido."},400); }
+        try { input = await readJson(request, 4096); } catch { return respond({error:"Login inválido."},400); }
         const {email, password} = input || {};
         if (typeof email !== "string" || typeof password !== "string" || password.length > 256) {
-          return reply({error:"Login inválido."},400);
+          return respond({error:"Login inválido."},400);
         }
         const auth = await supabase("/auth/v1/token?grant_type=password", {body:{email:email.trim(),password}});
         const result = await auth.json();
-        if (result.error_code === "email_not_confirmed") return reply({error:"Confirme seu e-mail no Supabase para entrar."},401);
-        if (auth.status === 429) return reply({error:"Muitas tentativas. Tente novamente mais tarde."},429);
-        if (!auth.ok || result.user?.id !== adminId) return reply({error:"E-mail ou senha inválidos."},401);
-        return reply({canEdit:true},200,{"Set-Cookie":sessionCookie(result.access_token,result.expires_in)});
+        if (result.error_code === "email_not_confirmed") return respond({error:"Confirme seu e-mail no Supabase para entrar."},401);
+        if (auth.status === 429) return respond({error:"Muitas tentativas. Tente novamente mais tarde."},429);
+        if (!auth.ok || result.user?.id !== adminId) return respond({error:"E-mail ou senha inválidos."},401);
+        saveSession(result, input.remember === "on" || input.remember === true ? Date.now() + persistentAge * 1000 : 0);
+        return respond({canEdit:true});
       }
       let canEdit = false;
       if (token) {
         const auth = await supabase("/auth/v1/user",{token});
         if (auth.ok) canEdit = (await auth.json()).id === adminId;
+      }
+      if (!canEdit && storedRefresh) {
+        const match = /^(\d+)\.([A-Za-z0-9_-]+)$/.exec(storedRefresh);
+        if (match && (Number(match[1]) === 0 || Number(match[1]) > Date.now())) {
+          const auth = await supabase("/auth/v1/token?grant_type=refresh_token", {body:{refresh_token:match[2]}});
+          const result = await auth.json();
+          if (auth.ok && result.user?.id === adminId) {
+            token = result.access_token;
+            canEdit = true;
+            saveSession(result, Number(match[1]));
+          } else if (auth.status === 400 || auth.status === 401 || auth.status === 403) clearSession();
+          else throw Error("Falha de renovação");
+        } else clearSession();
       }
       if (method === "GET") {
         const audience = canEdit ? "admin" : "public";
@@ -80,19 +120,19 @@ export default {
         const [inventory] = await result.json();
         if (!inventory) throw Error("Inventário ausente");
         if (!canEdit) inventory.records = inventory.records.map(row => ({...row, notes:"", source:""}));
-        return reply({...inventory,canEdit});
+        return respond({...inventory,canEdit});
       }
-      if (!canEdit) return reply({error:"Entre com a conta de administrador para salvar."},403);
+      if (!canEdit) return respond({error:"Entre com a conta de administrador para salvar."},403);
       let data;
-      try { data = await readJson(request, 1000000); } catch { return reply({error:"Arquivo inválido ou grande demais."},400); }
-      if (!Number.isSafeInteger(data?.revision) || data.revision < 0 || !validRecords(data.records)) return reply({error:"Inventário inválido."},400);
+      try { data = await readJson(request, 1000000); } catch { return respond({error:"Arquivo inválido ou grande demais."},400); }
+      if (!Number.isSafeInteger(data?.revision) || data.revision < 0 || !validRecords(data.records)) return respond({error:"Inventário inválido."},400);
       const records = data.records.map(({id,host,person,sector,provider,notes,source,review,activity,assetId = ""}) => ({id,host,person,sector,provider,notes,source,review,activity,assetId}));
       const result = await supabase("/rest/v1/rpc/uniaves_save_inventory",{token,body:{expected:data.revision,full_records:records}});
       if (!result.ok) throw Error("Falha de gravação");
       const revision = await result.json();
-      return revision === null ? reply({error:"O inventário mudou. Recarregue a página e tente novamente."},409) : reply({revision});
+      return revision === null ? respond({error:"O inventário mudou. Recarregue a página e tente novamente."},409) : respond({revision});
     } catch {
-      return reply({error:"Não foi possível acessar o inventário compartilhado."},503);
+      return respond({error:"Não foi possível acessar o inventário compartilhado."},503);
     }
   }
 };
