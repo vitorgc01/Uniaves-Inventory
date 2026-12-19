@@ -114,6 +114,12 @@ export default {
         } else clearSession();
       }
       if (method === "GET") {
+        if (new URL(request.url).searchParams.get("scanner") === "1") {
+          if (!canEdit) return respond({error:"Entre novamente para consultar a senha."},403);
+          const password = process.env.SCANNER_PASSWORD;
+          if (!password) return respond({error:"Senha do scanner ainda não configurada."},503);
+          return respond({password});
+        }
         const audience = canEdit ? "admin" : "public";
         const result = await supabase("/rest/v1/uniaves_inventory?select=revision,records&audience=eq." + audience, {token:canEdit ? token : undefined});
         if (!result.ok) throw Error("Falha de consulta");
